@@ -57,9 +57,7 @@ export default function ContactPage() {
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
 
-    if (!formData.name.trim()) {
-      newErrors.name = "Name is required";
-    }
+    if (!formData.name.trim()) newErrors.name = "Name is required";
 
     if (!formData.email.trim()) {
       newErrors.email = "Email is required";
@@ -67,9 +65,7 @@ export default function ContactPage() {
       newErrors.email = "Please enter a valid email address";
     }
 
-    if (!formData.subject) {
-      newErrors.subject = "Please select a subject";
-    }
+    if (!formData.subject) newErrors.subject = "Please select a subject";
 
     if (!formData.message.trim()) {
       newErrors.message = "Message is required";
@@ -84,23 +80,24 @@ export default function ContactPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     setIsSubmitting(true);
     setSubmitError("");
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const res = await fetch("/api/send-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
 
-      // In production, you would send to your backend:
-      // const response = await fetch('/api/contact', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(formData),
-      // });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(
+          data?.message || "Failed to send message. Please try again.",
+        );
+      }
 
       setIsSubmitted(true);
       setFormData({
@@ -112,8 +109,11 @@ export default function ContactPage() {
         message: "",
         userType: "general",
       });
-    } catch (error) {
-      setSubmitError("Failed to send message. Please try again.");
+      setErrors({});
+    } catch (error: any) {
+      setSubmitError(
+        error?.message || "Failed to send message. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -125,15 +125,17 @@ export default function ContactPage() {
     >,
   ) => {
     const { name, value } = e.target;
+
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
 
-    // Clear error when user starts typing
     if (errors[name as keyof FormData]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
+
+    if (submitError) setSubmitError("");
   };
 
   const handleUserTypeChange = (type: FormData["userType"]) => {
@@ -254,9 +256,8 @@ export default function ContactPage() {
                   Message Sent Successfully!
                 </h2>
                 <p className="text-gray-600 mb-8">
-                  Thank you for contacting Croogla. Our team will get back to
-                  you within 24 hours. We look forward to helping you with your
-                  healthcare staffing needs.
+                  Thank you for contacting Ambassadex. Our team will get back to
+                  you within 24 hours.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <button
@@ -532,7 +533,7 @@ export default function ContactPage() {
                       }`}>
                       {isSubmitting ? (
                         <>
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
                           Sending...
                         </>
                       ) : (
