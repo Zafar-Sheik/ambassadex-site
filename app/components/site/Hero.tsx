@@ -18,15 +18,15 @@ export default function Hero() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link
-              href="/employers"
+              href="/about"
               className="btn-primary inline-flex items-center justify-center">
-              For Employers
+              About Us
               <ArrowRight className="ml-2" size={20} />
             </Link>
             <Link
-              href="/job-seekers"
+              href="/contact"
               className="btn-secondary inline-flex items-center justify-center">
-              For Job Seekers
+              Contact Us
               <ArrowRight className="ml-2" size={20} />
             </Link>
           </div>
